@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Incident Summary Agent</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary-color: #6366f1;
+        --secondary-color: #8b5cf6;
+        --success-color: #10b981;
+        --warning-color: #f59e0b;
+        --danger-color: #ef4444;
+        --light-bg: #f8fafc;
+        --card-bg: #ffffff;
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+        --border-color: #e2e8f0;
+      }
+
+      body {
+        background: linear-gradient(135deg, var(--light-bg) 0%, #e2e8f0 100%);
+        color: var(--text-primary);
+        min-height: 100vh;
+        font-family: "Segoe UI", system-ui, sans-serif;
+      }
+
+      .navbar {
+        background: rgba(255, 255, 255, 0.95) !important;
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border-color);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      }
+
+      .navbar-brand {
+        font-weight: 700;
+        background: linear-gradient(
+          90deg,
+          var(--primary-color),
+          var(--secondary-color)
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+      }
+
+      .card-header {
+        background: transparent;
+        border-bottom: 1px solid var(--border-color);
+        padding: 1.25rem;
+      }
+
+      .form-control,
+      .form-select {
+        background: var(--light-bg);
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+        border-radius: 10px;
+      }
+
+      .form-control:focus,
+      .form-select:focus {
+        background: #ffffff;
+        border-color: var(--primary-color);
+        color: var(--text-primary);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+      }
+
+      .form-control::placeholder {
+        color: var(--text-secondary);
+      }
+
+      .btn-primary {
+        background: linear-gradient(
+          135deg,
+          var(--primary-color),
+          var(--secondary-color)
+        );
+        border: none;
+        border-radius: 10px;
+        padding: 12px 24px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+      }
+
+      .btn-primary:disabled {
+        opacity: 0.6;
+        transform: none;
+      }
+
+      .btn-outline-secondary {
+        border-color: var(--border-color);
+        color: var(--text-secondary);
+      }
+
+      .btn-outline-secondary:hover {
+        background: var(--light-bg);
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+      }
+
+      .agent-step {
+        padding: 1rem;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        background: var(--light-bg);
+        border-left: 4px solid var(--text-secondary);
+        transition: all 0.3s ease;
+      }
+
+      .agent-step.active {
+        border-left-color: var(--primary-color);
+        background: rgba(99, 102, 241, 0.08);
+      }
+
+      .agent-step.completed {
+        border-left-color: var(--success-color);
+        background: rgba(16, 185, 129, 0.08);
+      }
+
+      .agent-step.error {
+        border-left-color: var(--danger-color);
+        background: rgba(239, 68, 68, 0.08);
+      }
+
+      .severity-badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+
+      .severity-critical {
+        background: var(--danger-color);
+        color: white;
+      }
+      .severity-high {
+        background: #f97316;
+        color: white;
+      }
+      .severity-medium {
+        background: var(--warning-color);
+        color: black;
+      }
+      .severity-low {
+        background: var(--success-color);
+        color: white;
+      }
+
+      .result-section {
+        background: var(--light-bg);
+        border-radius: 12px;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+        border: 1px solid var(--border-color);
+      }
+
+      .result-section h6 {
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .action-item {
+        background: #ffffff;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .spinner-border {
+        color: var(--primary-color);
+      }
+
+      .logs-textarea {
+        font-family: "Consolas", "Monaco", monospace;
+        font-size: 0.9rem;
+        line-height: 1.5;
+        min-height: 200px;
+      }
+
+      .status-indicator {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 8px;
+      }
+
+      .status-indicator.pending {
+        background: var(--text-secondary);
+      }
+      .status-indicator.active {
+        background: var(--primary-color);
+        animation: pulse 1.5s infinite;
+      }
+      .status-indicator.completed {
+        background: var(--success-color);
+      }
+      .status-indicator.error {
+        background: var(--danger-color);
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      #resultsContainer {
+        display: none;
+      }
+
+      .fade-in {
+        animation: fadeIn 0.5s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .error-alert {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid var(--danger-color);
+        border-radius: 10px;
+        padding: 1rem;
+        color: var(--danger-color);
+      }
+
+      .connection-status {
+        font-size: 0.85rem;
+      }
+
+      .connection-status.connected {
+        color: var(--success-color);
+      }
+
+      .connection-status.disconnected {
+        color: var(--danger-color);
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
+      <div class="container">
+        <a class="navbar-brand" href="#">
+          <i class="fas fa-robot me-2"></i>Smart Incident Summary Agent
+        </a>
+        <div class="d-flex align-items-center">
+          <span id="connectionStatus" class="connection-status me-3">
+            <i class="fas fa-circle me-1" style="font-size: 8px"></i>
+            <span id="statusText">Checking...</span>
+          </span>
+          <span class="text-secondary small">v1.0.0</span>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container py-4">
+      <div class="row">
+        <div class="col-lg-5 mb-4">
+          <div class="card h-100">
+            <div class="card-header">
+              <h5 class="mb-0">
+                <i class="fas fa-terminal me-2"></i>Incident Input
+              </h5>
+            </div>
+            <div class="card-body">
+              <form id="incidentForm">
+                <div class="mb-3">
+                  <label class="form-label">Task Description</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="taskInput"
+                    placeholder="e.g., Analyze these logs and suggest solutions"
+                  />
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Incident Logs</label>
+                  <textarea
+                    class="form-control logs-textarea"
+                    id="logsInput"
+                    rows="10"
+                    placeholder="Paste your incident logs here..."
+                  ></textarea>
+                </div>
+
+                <div class="mb-4">
+                  <div class="form-check">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      id="sendToSlack"
+                    />
+                    <label class="form-check-label" for="sendToSlack">
+                      Send summary to Slack
+                    </label>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  class="btn btn-primary w-100"
+                  id="analyzeBtn"
+                >
+                  <i class="fas fa-play me-2"></i>Analyze Incident
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-7 mb-4">
+          <div class="card h-100">
+            <div
+              class="card-header d-flex justify-content-between align-items-center"
+            >
+              <h5 class="mb-0">
+                <i class="fas fa-chart-line me-2"></i>Analysis Results
+              </h5>
+              <button
+                class="btn btn-sm btn-outline-secondary"
+                id="clearResultsBtn"
+                style="display: none"
+              >
+                <i class="fas fa-trash me-1"></i>Clear
+              </button>
+            </div>
+            <div class="card-body">
+              <div id="agentProgress">
+                <div class="agent-step" id="stepPlanner">
+                  <div class="d-flex align-items-center">
+                    <span
+                      class="status-indicator pending"
+                      id="plannerIndicator"
+                    ></span>
+                    <strong>Planner Agent</strong>
+                  </div>
+                  <small class="text-muted"
+                    >Analyzes request and creates execution plan</small
+                  >
+                </div>
+
+                <div class="agent-step" id="stepExecutor">
+                  <div class="d-flex align-items-center">
+                    <span
+                      class="status-indicator pending"
+                      id="executorIndicator"
+                    ></span>
+                    <strong>Executor Agent</strong>
+                  </div>
+                  <small class="text-muted"
+                    >Runs tools and gathers results</small
+                  >
+                </div>
+
+                <div class="agent-step" id="stepVerifier">
+                  <div class="d-flex align-items-center">
+                    <span
+                      class="status-indicator pending"
+                      id="verifierIndicator"
+                    ></span>
+                    <strong>Verifier Agent</strong>
+                  </div>
+                  <small class="text-muted"
+                    >Validates output quality and completeness</small
+                  >
+                </div>
+              </div>
+
+              <div
+                id="loadingSpinner"
+                class="text-center py-4"
+                style="display: none"
+              >
+                <div class="spinner-border" role="status">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2 text-muted">Processing your request...</p>
+              </div>
+
+              <div id="resultsContainer" class="fade-in">
+                <div
+                  class="result-section"
+                  id="summarySection"
+                  style="display: none"
+                >
+                  <h6><i class="fas fa-file-alt"></i>Incident Summary</h6>
+                  <div id="summaryContent"></div>
+                </div>
+
+                <div
+                  class="result-section"
+                  id="solutionsSection"
+                  style="display: none"
+                >
+                  <h6><i class="fas fa-lightbulb"></i>Recommended Actions</h6>
+                  <div id="solutionsContent"></div>
+                </div>
+
+                <div
+                  class="result-section"
+                  id="verificationSection"
+                  style="display: none"
+                >
+                  <h6><i class="fas fa-check-circle"></i>Verification</h6>
+                  <div id="verificationContent"></div>
+                </div>
+
+                <div id="errorsSection" style="display: none">
+                  <div class="error-alert">
+                    <h6>
+                      <i class="fas fa-exclamation-triangle me-2"></i>Errors
+                    </h6>
+                    <div id="errorsContent"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="emptyState" class="text-center py-5 text-muted">
+                <i class="fas fa-inbox fa-3x mb-3"></i>
+                <p>Enter incident details and click "Analyze" to get started</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      const API_BASE = "";
+
+      // Check API connection
+      async function checkConnection() {
+        const statusEl = document.getElementById("connectionStatus");
+        const statusText = document.getElementById("statusText");
+
+        try {
+          const response = await fetch(`${API_BASE}/health`);
+          if (response.ok) {
+            statusEl.classList.remove("disconnected");
+            statusEl.classList.add("connected");
+            statusText.textContent = "Connected";
+          } else {
+            throw new Error("API not responding");
+          }
+        } catch (error) {
+          statusEl.classList.remove("connected");
+          statusEl.classList.add("disconnected");
+          statusText.textContent = "Disconnected";
+        }
+      }
+
+      function updateStepStatus(stepId, status) {
+        const step = document.getElementById(stepId);
+        const indicator = step.querySelector(".status-indicator");
+
+        step.classList.remove("active", "completed", "error");
+        indicator.classList.remove("pending", "active", "completed", "error");
+
+        step.classList.add(status);
+        indicator.classList.add(status);
+      }
+
+      function resetSteps() {
+        ["stepPlanner", "stepExecutor", "stepVerifier"].forEach((stepId) => {
+          const step = document.getElementById(stepId);
+          const indicator = step.querySelector(".status-indicator");
+          step.classList.remove("active", "completed", "error");
+          indicator.classList.remove("active", "completed", "error");
+          indicator.classList.add("pending");
+        });
+      }
+
+      function displaySummary(summary) {
+        if (!summary) return;
+
+        const section = document.getElementById("summarySection");
+        const content = document.getElementById("summaryContent");
+
+        let html = "";
+
+        if (summary.severity) {
+          html += `<p><strong>Severity:</strong> <span class="severity-badge severity-${summary.severity.toLowerCase()}">${summary.severity}</span></p>`;
+        }
+
+        if (summary.summary) {
+          html += `<p><strong>Description:</strong> ${summary.summary}</p>`;
+        }
+
+        if (summary.affected_services && summary.affected_services.length > 0) {
+          html += `<p><strong>Affected Services:</strong> ${summary.affected_services.map((s) => `<code>${s}</code>`).join(", ")}</p>`;
+        }
+
+        if (summary.root_cause) {
+          html += `<p><strong>Root Cause:</strong> ${summary.root_cause}</p>`;
+        }
+
+        if (summary.error_patterns && summary.error_patterns.length > 0) {
+          html += `<p><strong>Error Patterns:</strong></p><ul>`;
+          summary.error_patterns.forEach((pattern) => {
+            html += `<li>${pattern}</li>`;
+          });
+          html += `</ul>`;
+        }
+
+        content.innerHTML = html;
+        section.style.display = "block";
+      }
+
+      function displaySolutions(solutions) {
+        if (!solutions) return;
+
+        const section = document.getElementById("solutionsSection");
+        const content = document.getElementById("solutionsContent");
+
+        let html = "";
+
+        if (
+          solutions.immediate_actions &&
+          solutions.immediate_actions.length > 0
+        ) {
+          html += `<p><strong>Immediate Actions:</strong></p>`;
+          solutions.immediate_actions.forEach((action) => {
+            html += `<div class="action-item">`;
+            html += `<strong>Priority ${action.priority || "-"}:</strong> ${action.action || action}`;
+            if (action.command) {
+              html += `<br><code>${action.command}</code>`;
+            }
+            html += `</div>`;
+          });
+        }
+
+        if (
+          solutions.investigation_steps &&
+          solutions.investigation_steps.length > 0
+        ) {
+          html += `<p class="mt-3"><strong>Investigation Steps:</strong></p><ol>`;
+          solutions.investigation_steps.forEach((step) => {
+            html += `<li>${step}</li>`;
+          });
+          html += `</ol>`;
+        }
+
+        if (
+          solutions.preventive_measures &&
+          solutions.preventive_measures.length > 0
+        ) {
+          html += `<p class="mt-3"><strong>Preventive Measures:</strong></p><ul>`;
+          solutions.preventive_measures.forEach((measure) => {
+            html += `<li>${measure}</li>`;
+          });
+          html += `</ul>`;
+        }
+
+        if (solutions.estimated_resolution_time) {
+          html += `<p class="mt-3"><strong>Estimated Resolution Time:</strong> ${solutions.estimated_resolution_time}</p>`;
+        }
+
+        if (solutions.escalation_needed) {
+          html += `<p class="mt-3 text-warning"><i class="fas fa-exclamation-triangle me-1"></i><strong>Escalation Required</strong></p>`;
+        }
+
+        content.innerHTML = html;
+        section.style.display = "block";
+      }
+
+      function displayVerification(verification) {
+        if (!verification) return;
+
+        const section = document.getElementById("verificationSection");
+        const content = document.getElementById("verificationContent");
+
+        let html = "";
+
+        if (verification.is_valid !== undefined) {
+          const validClass = verification.is_valid
+            ? "text-success"
+            : "text-warning";
+          const validIcon = verification.is_valid
+            ? "check-circle"
+            : "exclamation-circle";
+          html += `<p class="${validClass}"><i class="fas fa-${validIcon} me-1"></i>Valid: ${verification.is_valid ? "Yes" : "No"}</p>`;
+        }
+
+        if (verification.completeness_score !== undefined) {
+          const score = Math.round(verification.completeness_score * 100);
+          html += `<p><strong>Completeness:</strong> ${score}%</p>`;
+        }
+
+        if (verification.quality_score !== undefined) {
+          const score = Math.round(verification.quality_score * 100);
+          html += `<p><strong>Quality:</strong> ${score}%</p>`;
+        }
+
+        if (verification.formatted_summary) {
+          html += `<p class="mt-2"><strong>Executive Summary:</strong></p>`;
+          html += `<div class="p-2 bg-white border rounded">${verification.formatted_summary}</div>`;
+        }
+
+        content.innerHTML = html;
+        section.style.display = "block";
+      }
+
+      function displayErrors(errors) {
+        if (!errors || errors.length === 0) return;
+
+        const section = document.getElementById("errorsSection");
+        const content = document.getElementById("errorsContent");
+
+        let html = '<ul class="mb-0">';
+        errors.forEach((error) => {
+          html += `<li>${error}</li>`;
+        });
+        html += "</ul>";
+
+        content.innerHTML = html;
+        section.style.display = "block";
+      }
+
+      function clearResults() {
+        document.getElementById("summarySection").style.display = "none";
+        document.getElementById("solutionsSection").style.display = "none";
+        document.getElementById("verificationSection").style.display = "none";
+        document.getElementById("errorsSection").style.display = "none";
+        document.getElementById("resultsContainer").style.display = "none";
+        document.getElementById("emptyState").style.display = "block";
+        document.getElementById("clearResultsBtn").style.display = "none";
+        resetSteps();
+      }
+
+      document
+        .getElementById("incidentForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const task = document.getElementById("taskInput").value.trim();
+          const logs = document.getElementById("logsInput").value.trim();
+          const sendToSlack = document.getElementById("sendToSlack").checked;
+
+          if (!task && !logs) {
+            alert("Please enter a task description or paste some logs");
+            return;
+          }
+
+          clearResults();
+          document.getElementById("emptyState").style.display = "none";
+          document.getElementById("loadingSpinner").style.display = "block";
+          document.getElementById("analyzeBtn").disabled = true;
+
+          updateStepStatus("stepPlanner", "active");
+
+          try {
+            const response = await fetch(`${API_BASE}/analyze`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                task: task || "Analyze these incident logs",
+                logs: logs || null,
+                send_to_slack: sendToSlack,
+              }),
+            });
+            updateStepStatus("stepPlanner", "completed");
+            updateStepStatus("stepExecutor", "active");
+
+            await new Promise((resolve) => setTimeout(resolve, 300));
+
+            updateStepStatus("stepExecutor", "completed");
+            updateStepStatus("stepVerifier", "active");
+
+            await new Promise((resolve) => setTimeout(resolve, 300));
+
+            const result = await response.json();
+
+            if (result.success) {
+              updateStepStatus("stepVerifier", "completed");
+            } else {
+              updateStepStatus("stepVerifier", "error");
+            }
+
+            document.getElementById("loadingSpinner").style.display = "none";
+            document.getElementById("resultsContainer").style.display = "block";
+            document.getElementById("clearResultsBtn").style.display =
+              "inline-block";
+
+            displaySummary(result.summary);
+            displaySolutions(result.solutions);
+            displayVerification(result.verification);
+            displayErrors(result.errors);
+          } catch (error) {
+            console.error("Error:", error);
+            updateStepStatus("stepPlanner", "error");
+            document.getElementById("loadingSpinner").style.display = "none";
+            document.getElementById("errorsSection").style.display = "block";
+            document.getElementById("errorsContent").innerHTML =
+              `<p>Failed to connect to API: ${error.message}</p>`;
+            document.getElementById("resultsContainer").style.display = "block";
+          } finally {
+            document.getElementById("analyzeBtn").disabled = false;
+          }
+        });
+
+      document
+        .getElementById("clearResultsBtn")
+        .addEventListener("click", clearResults);
+
+      checkConnection();
+      setInterval(checkConnection, 30000);
+    </script>
+  </body>
+</html>
